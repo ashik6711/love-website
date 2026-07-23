@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Small Secret For You...</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. CSS VARIABLES & DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      --bg-gradient-start: #fff0f3;
+      --bg-gradient-end: #ffccd5;
+      --primary-pink: #ff4d6d;
+      --secondary-pink: #ff758f;
+      --rose-gold: #b76e79;
+      --warm-cream: #fffaf0;
+      --text-dark: #2b2d42;
+      --text-muted: #5c677d;
+      --white-pure: #ffffff;
+      --shadow-soft: 0 10px 30px rgba(255, 77, 109, 0.18);
+      --font-serif: 'Playfair Display', serif;
+      --font-cursive: 'Great Vibes', cursive;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --transition-smooth: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: linear-gradient(135deg, #ffe5ec, #ffccd5, #fff0f3);
+      background-size: 200% 200%;
+      animation: gradientShift 10s ease infinite;
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+      padding: 16px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       2. HERO SECTION & ANIMATED MASCOT
+       ========================================================================== */
+    .hero-section {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 85vh;
+      text-align: center;
+      width: 100%;
+    }
+
+    .envelope-wrapper {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: clamp(24px, 6vw, 40px) clamp(16px, 5vw, 30px);
+      border-radius: clamp(20px, 5vw, 28px);
+      box-shadow: var(--shadow-soft);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      max-width: 480px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .animated-mascot {
+      width: clamp(100px, 25vw, 130px);
+      height: clamp(100px, 25vw, 130px);
+      margin: 0 auto 10px auto;
+      animation: floatBear 3.5s ease-in-out infinite;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .animated-mascot:hover {
+      transform: scale(1.08) rotate(4deg);
+    }
+
+    .bear-heart {
+      animation: heartbeat 1.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes floatBear {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(-3deg); }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      color: var(--primary-pink);
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.85rem, 3vw, 0.95rem);
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .heart-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      color: var(--primary-pink);
+      animation: pulse 1.8s infinite ease-in-out;
+      padding: 10px;
+    }
+
+    .heart-icon {
+      width: clamp(60px, 15vw, 72px);
+      height: clamp(60px, 15vw, 72px);
+      filter: drop-shadow(0 8px 16px rgba(255, 77, 109, 0.4));
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    /* ==========================================================================
+       3. CONFESSION CARD & TYPEWRITER SECTION
+       ========================================================================== */
+    .confession-section {
+      animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      width: 100%;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .letter-card {
+      background: rgba(255, 250, 240, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: clamp(20px, 5vw, 36px) clamp(16px, 4vw, 30px);
+      border-radius: clamp(18px, 4vw, 24px);
+      box-shadow: var(--shadow-soft);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      width: 100%;
+    }
+
+    .letter-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .decor-sparkles {
+      font-size: clamp(1.2rem, 4vw, 1.4rem);
+      margin-bottom: 4px;
+    }
+
+    .letter-header h2 {
+      font-family: var(--font-cursive);
+      font-size: clamp(2.1rem, 7vw, 2.8rem);
+      color: var(--rose-gold);
+      line-height: 1.1;
+    }
+
+    .divider {
+      color: var(--secondary-pink);
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      margin-top: 4px;
+    }
+
+    .typewriter-box {
+      min-height: 100px;
+      font-size: clamp(0.95rem, 3.2vw, 1.05rem);
+      line-height: 1.6;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+    }
+
+    .cursor {
+      display: inline-block;
+      color: var(--primary-pink);
+      font-weight: bold;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .typewriter-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .control-btn {
+      background: var(--white-pure);
+      border: 1px solid rgba(183, 110, 121, 0.3);
+      color: var(--rose-gold);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      min-height: 32px;
+    }
+
+    .control-btn:active, .control-btn:hover {
+      background: var(--rose-gold);
+      color: var(--white-pure);
+    }
+
+    .section-divider {
+      border: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(183, 110, 121, 0.3), transparent);
+      margin: clamp(20px, 4vw, 28px) 0;
+    }
+
+    .sub-heading {
+      font-family: var(--font-serif);
+      text-align: center;
+      color: var(--text-dark);
+      margin-bottom: 16px;
+      font-size: clamp(1.15rem, 4vw, 1.3rem);
+    }
+
+    /* ==========================================================================
+       4. FEATURE 7: ROMANTIC MUSIC PLAYER
+       ========================================================================== */
+    .player-container {
+      background: var(--white-pure);
+      padding: clamp(16px, 4vw, 22px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 117, 143, 0.25);
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    }
+
+    .player-album {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-pink), var(--secondary-pink));
+      margin: 0 auto 12px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: var(--white-pure);
+      box-shadow: 0 6px 18px rgba(255, 77, 109, 0.3);
+      position: relative;
+    }
+
+    .player-album.playing {
+      animation: spin 8s linear infinite;
+    }
+
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .playing-heart {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      font-size: 1.2rem;
+      opacity: 0;
+    }
+
+    .player-album.playing .playing-heart {
+      animation: floatUpHeart 1.5s ease infinite;
+    }
+
+    @keyframes floatUpHeart {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-20px) scale(1.3); opacity: 0; }
+    }
+
+    .song-title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      color: var(--text-dark);
+      font-size: 1.1rem;
+    }
+
+    .song-artist {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .lyrics-box {
+      background: var(--warm-cream);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-style: italic;
+      color: var(--rose-gold);
+      margin-bottom: 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed rgba(255, 77, 109, 0.3);
+    }
+
+    .player-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .play-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--primary-pink);
+      color: var(--white-pure);
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(255, 77, 109, 0.4);
+    }
+
+    /* ==========================================================================
+       5. MEMORY GALLERY CARDS DECK
+       ========================================================================== */
+    .card-deck {
+      position: relative;
+      min-height: 160px;
+      width: 100%;
+    }
+
+    .memory-card {
+      background: var(--white-pure);
+      padding: clamp(16px, 4vw, 22px) clamp(16px, 4vw, 24px);
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(255, 117, 143, 0.25);
+      display: none;
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    .memory-card.active {
+      display: block;
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 0.7rem;
+      background: var(--bg-gradient-start);
+      color: var(--primary-pink);
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .card-date {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--primary-pink);
+      font-weight: 600;
+    }
+
+    .memory-card h4 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.05rem, 3.5vw, 1.2rem);
+      margin: 4px 0 6px;
+      color: var(--text-dark);
+    }
+
+    .memory-card p {
+      font-size: clamp(0.85rem, 2.8vw, 0.92rem);
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .deck-btn {
+      background: var(--white-pure);
+      border: 1px solid rgba(183, 110, 121, 0.3);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: var(--transition-smooth);
+    }
+
+    .deck-btn:active, .deck-btn:hover {
+      background: var(--primary-pink);
+      color: var(--white-pure);
+      border-color: var(--primary-pink);
+    }
+
+    /* ==========================================================================
+       6. FEATURE 8: PINTEREST-STYLE GALLERY
+       ========================================================================== */
+    .gallery-filter {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 77, 109, 0.25);
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary-pink);
+      color: var(--white-pure);
+    }
+
+    .pinterest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    .pin-card {
+      background: var(--white-pure);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      border: 1px solid rgba(255, 117, 143, 0.2);
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pin-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .pin-media-placeholder {
+      width: 100%;
+      height: 90px;
+      background: var(--bg-gradient-start);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .pin-caption {
+      font-size: 0.8rem;
+      color: var(--text-dark);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .pin-meta {
+      font-size: 0.7rem;
+      color: var(--primary-pink);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       7. FEATURE 6: COUPLE TRAVEL MAP & COUNTDOWN
+       ========================================================================== */
+    .travel-countdown {
+      background: var(--bg-gradient-start);
+      padding: 12px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 77, 109, 0.2);
+    }
+
+    .countdown-timer {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      color: var(--primary-pink);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .map-box {
+      background: #e8f4f8;
+      border-radius: 18px;
+      padding: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.03);
+    }
+
+    .map-pins {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .map-pin-btn {
+      background: var(--white-pure);
+      border: 1px solid var(--primary-pink);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .map-pin-btn.active, .map-pin-btn:hover {
+      background: var(--primary-pink);
+      color: var(--white-pure);
+    }
+
+    .location-details {
+      background: var(--white-pure);
+      padding: 14px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       8. FEATURE 5: 5 COUPLE MINI GAMES SUITE
+       ========================================================================== */
+    .games-container {
+      text-align: center;
+      width: 100%;
+    }
+
+    .games-subtitle {
+      font-size: clamp(0.8rem, 2.5vw, 0.88rem);
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .game-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 77, 109, 0.25);
+      padding: 6px 12px;
+      border-radius: 18px;
+      font-size: clamp(0.75rem, 2.5vw, 0.82rem);
+      cursor: pointer;
+      color: var(--text-dark);
+      transition: var(--transition-smooth);
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary-pink);
+      color: var(--white-pure);
+      border-color: var(--primary-pink);
+    }
+
+    .game-display {
+      background: var(--white-pure);
+      padding: clamp(16px, 4vw, 24px);
+      border-radius: 18px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+      border: 1px solid rgba(255, 117, 143, 0.2);
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .game-panel {
+      display: none;
+      width: 100%;
+    }
+
+    .game-panel.active {
+      display: block;
+    }
+
+    .game-question {
+      font-size: clamp(0.95rem, 3.2vw, 1.05rem);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .game-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .option-btn {
+      background: var(--warm-cream);
+      border: 1px solid rgba(255, 77, 109, 0.2);
+      padding: 10px;
+      border-radius: 12px;
+      font-size: clamp(0.82rem, 2.8vw, 0.9rem);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .option-btn:active, .option-btn:hover {
+      background: var(--bg-gradient-start);
+      border-color: var(--primary-pink);
+    }
+
+    .game-result h4 {
+      color: var(--primary-pink);
+      font-size: clamp(1.1rem, 4vw, 1.3rem);
+      margin-bottom: 6px;
+    }
+
+    .game-result p {
+      color: var(--text-muted);
+      font-size: clamp(0.85rem, 2.8vw, 0.95rem);
+      margin-bottom: 14px;
+    }
+
+    /* Memory Game Grid */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-width: 280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .memory-tile {
+      aspect-ratio: 1 / 1;
+      background: var(--primary-pink);
+      color: var(--white-pure);
+      font-size: clamp(1.2rem, 4vw, 1.5rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      user-select: none;
+    }
+
+    .memory-tile.flipped {
+      background: var(--warm-cream);
+      border: 2px solid var(--primary-pink);
+      transform: rotateY(180deg);
+    }
+
+    /* Find Hidden Heart Grid */
+    .find-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      max-width: 270px;
+      margin: 10px auto 0;
+      width: 100%;
+    }
+
+    .find-tile {
+      aspect-ratio: 1 / 1;
+      font-size: clamp(1.2rem, 4vw, 1.5rem);
+      background: var(--warm-cream);
+      border: 1px solid rgba(255, 77, 109, 0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .find-tile:active, .find-tile:hover {
+      transform: scale(1.08);
+    }
+
+    /* Compatibility Box */
+    .compat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .compat-input {
+      padding: 10px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 77, 109, 0.3);
+      text-align: center;
+      outline: none;
+      font-size: 0.9rem;
+      width: 100%;
+      max-width: 240px;
+      font-family: inherit;
+    }
+
+    .heart-divider {
+      font-size: 1.1rem;
+    }
+
+    /* ==========================================================================
+       9. PROPOSAL BUTTONS & CELEBRATION MODAL
+       ========================================================================== */
+    .proposal-container {
+      text-align: center;
+      width: 100%;
+    }
+
+    .proposal-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.2rem, 4.5vw, 1.5rem);
+      color: var(--primary-pink);
+      margin-bottom: 16px;
+    }
+
+    .interactive-buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      min-height: 50px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: clamp(0.88rem, 2.8vw, 0.95rem);
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      min-height: 44px;
+    }
+
+    .yes-btn {
+      background: var(--primary-pink);
+      color: var(--white-pure);
+      box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+    }
+
+    .yes-btn:active, .yes-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 22px rgba(255, 77, 109, 0.6);
+    }
+
+    .no-btn {
+      background: #e2e2e2;
+      color: #555;
+      position: relative;
+      transition: top 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 99;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-content {
+      background: var(--white-pure);
+      padding: clamp(24px, 6vw, 36px) clamp(20px, 5vw, 28px);
+      border-radius: 24px;
+      text-align: center;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .modal-bear {
+      font-size: clamp(2.5rem, 8vw, 3rem);
+      margin-bottom: 8px;
+      animation: bounceBear 1s ease infinite alternate;
+    }
+
+    @keyframes bounceBear {
+      from { transform: translateY(0); }
+      to { transform: translateY(-10px); }
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-content h2 {
+      font-family: var(--font-cursive);
+      font-size: clamp(2rem, 6vw, 2.5rem);
+      color: var(--primary-pink);
+      margin-bottom: 8px;
+    }
+
+    .modal-content p {
+      color: var(--text-muted);
+      font-size: clamp(0.88rem, 3vw, 0.98rem);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    /* ==========================================================================
+       10. FOOTER STYLING
+       ========================================================================== */
+    .app-footer {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      text-align: center;
+      padding: 12px 0 20px 0;
+      font-size: clamp(0.8rem, 2.5vw, 0.88rem);
+      color: var(--rose-gold);
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .app-footer span {
+      display: inline-block;
+      color: var(--primary-pink);
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Background Canvas for Particles, Hearts, and Teddy Bears -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Romantic Acoustic Guitar Track -->
+  <audio id="romanticAudio" loop src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-acoustic-guitar-112181.mp3"></audio>
+
+  <main class="app-container">
+    
+    <!-- Hero Section -->
+    <section id="heroSection" class="hero-section">
+      <div class="envelope-wrapper">
+        
+        <!-- Animated Teddy Bear Mascot -->
+        <div class="animated-mascot" id="mascot">
+          <svg class="bear-svg" viewBox="0 0 200 200">
+            <circle cx="55" cy="55" r="22" fill="#c48b5d" />
+            <circle cx="55" cy="55" r="12" fill="#f8c8dc" />
+            <circle cx="145" cy="55" r="22" fill="#c48b5d" />
+            <circle cx="145" cy="55" r="12" fill="#f8c8dc" />
+            <circle cx="100" cy="100" r="55" fill="#d49b6a" />
+            <ellipse cx="100" cy="112" rx="22" ry="16" fill="#fffaf0" />
+            <polygon points="100,102 93,110 107,110" fill="#5c3a21" />
+            <circle cx="80" cy="90" r="6" fill="#333" />
+            <circle cx="120" cy="90" r="6" fill="#333" />
+            <circle cx="82" cy="88" r="2" fill="#fff" />
+            <circle cx="122" cy="88" r="2" fill="#fff" />
+            <ellipse cx="70" cy="105" rx="8" ry="5" fill="#ff758f" opacity="0.6" />
+            <ellipse cx="130" cy="105" rx="8" ry="5" fill="#ff758f" opacity="0.6" />
+            <circle cx="65" cy="140" r="14" fill="#c48b5d" />
+            <circle cx="135" cy="140" r="14" fill="#c48b5d" />
+            <path d="M100 155 L85 138 C75 125 90 110 100 122 C110 110 125 125 115 138 Z" fill="#ff4d6d" class="bear-heart" />
+          </svg>
+        </div>
+
+        <h1 class="hero-title">A Small Secret For You...</h1>
+        <p class="hero-subtitle">Tap the pulsating heart to unseal my love!</p>
+        
+        <button id="openBtn" class="heart-btn" aria-label="Open Love Letter">
+          <svg class="heart-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Confession Container -->
+    <section id="confessionSection" class="confession-section hidden">
+      <div class="letter-card">
+        
+        <header class="letter-header">
+          <div class="decor-sparkles">✨ 🧸 ✨</div>
+          <h2>To the One Who Holds My Heart</h2>
+          <div class="divider">✦ ✦ ✦</div>
+        </header>
+
+        <!-- Typewriter Message Display -->
+        <div class="typewriter-box">
+          <p id="typewriterText"></p>
+          <span id="cursor" class="cursor">|</span>
+        </div>
+
+        <!-- Typewriter Controls -->
+        <div class="typewriter-controls">
+          <button id="pauseBtn" class="control-btn">Pause</button>
+          <button id="replayBtn" class="control-btn">Replay</button>
+          <button id="skipBtn" class="control-btn">Skip</button>
+        </div>
+
+        <hr class="section-divider" />
+
+        <!-- FEATURE 7: Romantic Music Player -->
+        <div class="player-container">
+          <h3 class="sub-heading">🎵 Romantic Music Player</h3>
+          <div class="player-album" id="albumArt">
+            <span>🎶</span>
+            <span class="playing-heart">💖</span>
+          </div>
+          <div class="song-title" id="songTitle">Acoustic Romance</div>
+          <div class="song-artist" id="songArtist">Love Serenade</div>
+          <div class="lyrics-box" id="lyricsBox">"You are my sun, my moon, and all my stars..."</div>
+          
+          <div class="player-controls">
+            <button id="prevTrackBtn" class="control-btn">⏮</button>
+            <button id="togglePlayBtn" class="play-btn">▶</button>
+            <button id="nextTrackBtn" class="control-btn">⏭</button>
+          </div>
+        </div>
+
+        <hr class="section-divider" />
+
+        <!-- Memory Gallery Deck -->
+        <div class="memories-container">
+          <h3 class="sub-heading">Our Precious Moments 🎁</h3>
+          <div class="card-deck">
+            <div class="memory-card active">
+              <span class="card-badge">✨ Memory 1</span>
+              <span class="card-date">Day One</span>
+              <h4>The First Spark</h4>
+              <p>The moment our paths crossed and everything changed for the better.</p>
+            </div>
+            <div class="memory-card">
+              <span class="card-badge">🌙 Memory 2</span>
+              <span class="card-date">First Date</span>
+              <h4>Late Night Talks</h4>
+              <p>Hours felt like seconds, and I realized I never wanted to stop listening to you.</p>
+            </div>
+            <div class="memory-card">
+              <span class="card-badge">🌸 Memory 3</span>
+              <span class="card-date">Everyday Magic</span>
+              <h4>The Little Things</h4>
+              <p>Your smile, your laughter, and the gentle warmth you bring into my daily life.</p>
+            </div>
+            <div class="memory-card">
+              <span class="card-badge">💖 Memory 4</span>
+              <span class="card-date">Forever & Always</span>
+              <h4>Looking Ahead</h4>
+              <p>Building a future together filled with love, adventure, and endless happiness.</p>
+            </div>
+          </div>
+          <div class="deck-controls">
+            <button id="prevMemory" class="deck-btn" aria-label="Previous Memory">&larr;</button>
+            <span id="memoryIndicator">1 / 4</span>
+            <button id="nextMemory" class="deck-btn" aria-label="Next Memory">&rarr;</button>
+          </div>
+        </div>
+
+        <hr class="section-divider" />
+
+        <!-- FEATURE 8: Pinterest-Style Memory Gallery -->
+        <div class="gallery-container">
+          <h3 class="sub-heading">📸 Memory Gallery</h3>
+          <div class="gallery-filter">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="photo">Photos 🖼️</button>
+            <button class="filter-btn" data-filter="video">Videos 🎥</button>
+            <button class="filter-btn" data-filter="voice">Voice Notes 🎙️</button>
+          </div>
+
+          <div class="pinterest-grid" id="pinterestGrid">
+            <div class="pin-card" data-type="photo">
+              <div class="pin-media-placeholder">🌸</div>
+              <p class="pin-caption">"Our memorable first walk together."</p>
+              <span class="pin-meta">Photo • May 2024</span>
+            </div>
+            <div class="pin-card" data-type="video">
+              <div class="pin-media-placeholder">🎥</div>
+              <p class="pin-caption">"Laughing at late-night jokes."</p>
+              <span class="pin-meta">Video • Aug 2024</span>
+            </div>
+            <div class="pin-card" data-type="voice">
+              <div class="pin-media-placeholder">🎙️</div>
+              <p class="pin-caption">"Sweet goodnight audio note."</p>
+              <span class="pin-meta">Voice Note • Nov 2024</span>
+            </div>
+            <div class="pin-card" data-type="photo">
+              <div class="pin-media-placeholder">🌅</div>
+              <p class="pin-caption">"Watching the sunset together."</p>
+              <span class="pin-meta">Photo • Jan 2025</span>
+            </div>
+          </div>
+        </div>
+
+        <hr class="section-divider" />
+
+        <!-- FEATURE 6: Couple Travel Map & Countdown -->
+        <div class="travel-container">
+          <h3 class="sub-heading">🌍 Couple Travel Map</h3>
+          
+          <div class="travel-countdown">
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Next Getaway Destination Countdown:</p>
+            <div class="countdown-timer" id="countdownTimer">Loading Countdown...</div>
+          </div>
+
+          <div class="map-box">
+            <div class="map-pins">
+              <button class="map-pin-btn active" data-loc="paris">Paris 🇫🇷</button>
+              <button class="map-pin-btn" data-loc="tokyo">Tokyo 🇯🇵</button>
+              <button class="map-pin-btn" data-loc="beach">Tropical Beach 🏖️</button>
+            </div>
+            <div class="location-details" id="locDetails">
+              <h4 style="color: var(--primary-pink); margin-bottom: 4px;">City of Love (Paris 🇫🇷)</h4>
+              <p style="font-size: 0.88rem;">"Strolling near the Eiffel Tower with warm coffee in hand."</p>
+            </div>
+          </div>
+        </div>
+
+        <hr class="section-divider" />
+
+        <!-- FEATURE 5: 5 Couple Mini Games Suite -->
+        <div class="games-container">
+          <h3 class="sub-heading">🎮 Couple Mini Games 🎮</h3>
+          <p class="games-subtitle">Play these cute games together!</p>
+          
+          <div class="game-tabs">
+            <button class="tab-btn active" data-game="quiz">Love Quiz</button>
+            <button class="tab-btn" data-game="guess">Guess Partner</button>
+            <button class="tab-btn" data-game="memory">Memory Card</button>
+            <button class="tab-btn" data-game="find">Find Heart</button>
+            <button class="tab-btn" data-game="compat">Compatibility</button>
+          </div>
+
+          <div class="game-display">
+            <!-- Game 1: Love Quiz -->
+            <div id="game-quiz" class="game-panel active">
+              <div id="quizContent">
+                <p id="quizQuestion" class="game-question">Loading question...</p>
+                <div id="quizOptions" class="game-options"></div>
+              </div>
+              <div id="quizResult" class="game-result hidden">
+                <h4>Quiz Completed! 🎉</h4>
+                <p id="quizScoreText"></p>
+                <button id="restartQuiz" class="control-btn">Play Again</button>
+              </div>
+            </div>
+
+            <!-- Game 2: Guess Partner -->
+            <div id="game-guess" class="game-panel">
+              <div id="guessContent">
+                <p id="guessQuestion" class="game-question">Loading preference...</p>
+                <div id="guessOptions" class="game-options"></div>
+              </div>
+              <div id="guessResult" class="game-result hidden">
+                <h4>You Know Me So Well! ❤️</h4>
+                <p id="guessScoreText"></p>
+                <button id="restartGuess" class="control-btn">Try Again</button>
+              </div>
+            </div>
+
+            <!-- Game 3: Memory Card -->
+            <div id="game-memory" class="game-panel">
+              <div class="memory-grid" id="memoryGrid"></div>
+              <div id="memoryResult" class="game-result hidden">
+                <h4>Congratulations! 🃏</h4>
+                <p>You matched all the memory pairs!</p>
+                <button id="restartMemory" class="control-btn">Restart Game</button>
+              </div>
+            </div>
+
+            <!-- Game 4: Find Heart -->
+            <div id="game-find" class="game-panel">
+              <p class="games-subtitle">Find the glowing heart hidden among the teddy bears!</p>
+              <div class="find-grid" id="findGrid"></div>
+              <div id="findResult" class="game-result hidden">
+                <h4>Found It! 💖</h4>
+                <p id="findStats"></p>
+                <button id="restartFind" class="control-btn">Play Again</button>
+              </div>
+            </div>
+
+            <!-- Game 5: Compatibility -->
+            <div id="game-compat" class="game-panel">
+              <div class="compat-box">
+                <input type="text" id="partner1" placeholder="Your Name" value="Ashik" class="compat-input" />
+                <span class="heart-divider">❤️</span>
+                <input type="text" id="partner2" placeholder="Partner's Name" class="compat-input" />
+                <button id="calcCompat" class="action-btn yes-btn compat-btn">Calculate Match</button>
+              </div>
+              <div id="compatResult" class="game-result hidden">
+                <h4 id="compatScore">100%</h4>
+                <p id="compatText">A Match Made in Heaven!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="section-divider" />
+
+        <!-- Final Interactive Proposal Prompt -->
+        <div class="proposal-container">
+          <h3 class="proposal-title">Will you be my forever? 💍</h3>
+          <div class="interactive-buttons">
+            <button id="yesBtn" class="action-btn yes-btn">Yes, Absolutely! 💕</button>
+            <button id="noBtn" class="action-btn no-btn">No 😜</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Celebration Modal -->
+  <div id="celebrationModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-bear">🧸💖🎉</div>
+      <h2>You Made My Day!</h2>
+      <p>My heart is completely yours. Thank you for making every single day feel like a dream come true!</p>
+      <button id="closeModalBtn" class="action-btn yes-btn">Close with Love ❤️</button>
+    </div>
+  </div>
+
+  <!-- Custom Footer -->
+  <footer class="app-footer">
+    Made with <span>❤️</span> by Ashik Ahamed
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ==========================================================================
+      // 1. FLOATING CANVAS PARTICLES (Hearts, Bears, Sparkles)
+      // ==========================================================================
+      const canvas = document.getElementById('bgCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      class FloatingItem {
+        constructor() { this.reset(); }
+
+        reset() {
+          this.x = Math.random() * width;
+          this.y = height + Math.random() * 100;
+          this.type = Math.random() < 0.25 ? 'bear' : Math.random() < 0.65 ? 'heart' : 'sparkle';
+          this.size = this.type === 'bear' ? (width < 480 ? 18 : 24) : this.type === 'heart' ? Math.random() * 10 + 8 : Math.random() * 5 + 3;
+          this.speedY = Math.random() * 0.9 + 0.3;
+          this.speedX = Math.sin(Math.random() * Math.PI) * 0.4;
+          this.opacity = Math.random() * 0.5 + 0.35;
+          this.rotation = Math.random() * Math.PI;
+          this.rotSpeed = (Math.random() - 0.5) * 0.02;
+        }
+
+        update() {
+          this.y -= this.speedY;
+          this.x += Math.sin(this.y * 0.01) * 0.4;
+          this.rotation += this.rotSpeed;
+          if (this.y < -30) this.reset();
+        }
+
+        draw() {
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.rotation);
+          ctx.globalAlpha = this.opacity;
+
+          if (this.type === 'heart') {
+            ctx.fillStyle = '#ff4d6d';
+            ctx.beginPath();
+            const topCurveHeight = this.size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -this.size / 2, 0, -this.size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-this.size / 2, (this.size + topCurveHeight) / 2, 0, this.size, 0, this.size);
+            ctx.bezierCurveTo(0, this.size, this.size / 2, (this.size + topCurveHeight) / 2, this.size / 2, topCurveHeight);
+            ctx.bezierCurveTo(this.size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+          } else if (this.type === 'bear') {
+            const s = this.size;
+            ctx.fillStyle = '#d49b6a';
+            ctx.beginPath();
+            ctx.arc(-s*0.4, -s*0.4, s*0.25, 0, Math.PI * 2);
+            ctx.arc(s*0.4, -s*0.4, s*0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(0, 0, s*0.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fffaf0';
+            ctx.beginPath();
+            ctx.arc(0, s*0.1, s*0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#5c3a21';
+            ctx.beginPath();
+            ctx.arc(0, s*0.05, s*0.08, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#ffb703';
+            ctx.beginPath();
+            ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      const items = Array.from({ length: width < 480 ? 25 : 38 }, () => new FloatingItem());
+
+      function animateCanvas() {
+        ctx.clearRect(0, 0, width, height);
+        items.forEach((item) => {
+          item.update();
+          item.draw();
+        });
+        requestAnimationFrame(animateCanvas);
+      }
+      animateCanvas();
+
+      // ==========================================================================
+      // 2. CONFESSION REVEAL, TYPEWRITER & AUDIO AUTOPLAY
+      // ==========================================================================
+      const heroSection = document.getElementById('heroSection');
+      const confessionSection = document.getElementById('confessionSection');
+      const openBtn = document.getElementById('openBtn');
+      const audio = document.getElementById('romanticAudio');
+
+      const typewriterText = document.getElementById('typewriterText');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const replayBtn = document.getElementById('replayBtn');
+      const skipBtn = document.getElementById('skipBtn');
+
+      const fullMessage = 
+        "From the moment you entered my life, everything became brighter, warmer, and infinitely more beautiful. " +
+        "Every laugh we share and every quiet moment together is a memory I treasure deeply. " +
+        "This is just a small reminder of how deeply cared for you are, today and always...";
+
+      let charIndex = 0;
+      let typeInterval = null;
+      let isPaused = false;
+
+      openBtn.addEventListener('click', () => {
+        heroSection.classList.add('hidden');
+        confessionSection.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Autoplay Music on Entrance Click
+        audio.play().then(() => {
+          document.getElementById('togglePlayBtn').textContent = '⏸';
+          document.getElementById('albumArt').classList.add('playing');
+        }).catch(() => {});
+
+        startTypewriter();
+      });
+
+      function startTypewriter() {
+        clearInterval(typeInterval);
+        charIndex = 0;
+        typewriterText.textContent = '';
+        isPaused = false;
+        pauseBtn.textContent = 'Pause';
+
+        typeInterval = setInterval(() => {
+          if (!isPaused && charIndex < fullMessage.length) {
+            typewriterText.textContent += fullMessage.charAt(charIndex);
+            charIndex++;
+          } else if (charIndex >= fullMessage.length) {
+            clearInterval(typeInterval);
+          }
+        }, 45);
+      }
+
+      pauseBtn.addEventListener('click', () => {
+        isPaused = !isPaused;
+        pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+      });
+
+      replayBtn.addEventListener('click', () => {
+        startTypewriter();
+      });
+
+      skipBtn.addEventListener('click', () => {
+        clearInterval(typeInterval);
+        typewriterText.textContent = fullMessage;
+        charIndex = fullMessage.length;
+      });
+
+      // ==========================================================================
+      // 3. ROMANTIC MUSIC PLAYER ENGINE
+      // ==========================================================================
+      const tracks = [
+        { title: "Acoustic Romance", artist: "Love Serenade", lyrics: '"You are my sun, my moon, and all my stars..."' },
+        { title: "Sweet Whispers", artist: "Heartbeat Strings", lyrics: '"Every moment spent with you is a blessing..."' },
+        { title: "Forever & Always", artist: "Melody of Us", lyrics: '"Holding your hand feels like coming home..."' }
+      ];
+      let currentTrack = 0;
+
+      const togglePlayBtn = document.getElementById('togglePlayBtn');
+      const albumArt = document.getElementById('albumArt');
+
+      togglePlayBtn.addEventListener('click', () => {
+        if (audio.paused) {
+          audio.play();
+          togglePlayBtn.textContent = '⏸';
+          albumArt.classList.add('playing');
+        } else {
+          audio.pause();
+          togglePlayBtn.textContent = '▶';
+          albumArt.classList.remove('playing');
+        }
+      });
+
+      document.getElementById('nextTrackBtn').addEventListener('click', () => {
+        currentTrack = (currentTrack + 1) % tracks.length;
+        updateTrack();
+      });
+
+      document.getElementById('prevTrackBtn').addEventListener('click', () => {
+        currentTrack = (currentTrack - 1 + tracks.length) % tracks.length;
+        updateTrack();
+      });
+
+      function updateTrack() {
+        document.getElementById('songTitle').textContent = tracks[currentTrack].title;
+        document.getElementById('songArtist').textContent = tracks[currentTrack].artist;
+        document.getElementById('lyricsBox').textContent = tracks[currentTrack].lyrics;
+      }
+
+      // ==========================================================================
+      // 4. MEMORY DECK SWITCHER
+      // ==========================================================================
+      const cards = document.querySelectorAll('.memory-card');
+      const prevBtn = document.getElementById('prevMemory');
+      const nextBtn = document.getElementById('nextMemory');
+      const indicator = document.getElementById('memoryIndicator');
+      let currentCardIndex = 0;
+
+      function updateDeck() {
+        cards.forEach((card, index) => {
+          card.classList.toggle('active', index === currentCardIndex);
+        });
+        indicator.textContent = `${currentCardIndex + 1} / ${cards.length}`;
+      }
+
+      prevBtn.addEventListener('click', () => {
+        currentCardIndex = (currentCardIndex - 1 + cards.length) % cards.length;
+        updateDeck();
+      });
+
+      nextBtn.addEventListener('click', () => {
+        currentCardIndex = (currentCardIndex + 1) % cards.length;
+        updateDeck();
+      });
+
+      // ==========================================================================
+      // 5. PINTEREST GALLERY FILTERS
+      // ==========================================================================
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const pinCards = document.querySelectorAll('.pin-card');
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const type = btn.dataset.filter;
+
+          pinCards.forEach(card => {
+            if (type === 'all' || card.dataset.type === type) {
+              card.style.display = 'flex';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        });
+      });
+
+      // ==========================================================================
+      // 6. TRAVEL MAP & COUNTDOWN TIMER
+      // ==========================================================================
+      const locationData = {
+        paris: { name: "City of Love (Paris 🇫🇷)", desc: '"Strolling near the Eiffel Tower with warm coffee in hand."' },
+        tokyo: { name: "Cherry Blossom Tour (Tokyo 🇯🇵)", desc: '"Walking under pink petals in Springtime."' },
+        beach: { name: "Tropical Haven 🏖️", desc: '"Relaxing by crystal blue ocean waves together."' }
+      };
+
+      const mapPinBtns = document.querySelectorAll('.map-pin-btn');
+      mapPinBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          mapPinBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const loc = locationData[btn.dataset.loc];
+          document.getElementById('locDetails').innerHTML = `
+            <h4 style="color: var(--primary-pink); margin-bottom: 4px;">${loc.name}</h4>
+            <p style="font-size: 0.88rem;">${loc.desc}</p>
+          `;
+        });
+      });
+
+      const targetDate = new Date().getTime() + (30 * 24 * 60 * 60 * 1000);
+      setInterval(() => {
+        const now = new Date().getTime();
+        const diff = targetDate - now;
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        document.getElementById('countdownTimer').textContent = `${days}d : ${hours}h : ${mins}m away! ✈️`;
+      }, 1000);
+
+      // ==========================================================================
+      // 7. COMPLETE 5 COUPLE MINI GAMES ENGINE
+      // ==========================================================================
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const gamePanels = document.querySelectorAll('.game-panel');
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetGame = btn.dataset.game;
+          tabBtns.forEach((b) => b.classList.remove('active'));
+          gamePanels.forEach((p) => p.classList.remove('active'));
+
+          btn.classList.add('active');
+          document.getElementById(`game-${targetGame}`).classList.add('active');
+        });
+      });
+
+      // --- GAME 1: LOVE QUIZ ---
+      const quizData = [
+        { q: "Where was our first sweet memory?", options: ["Coffee Shop", "Park Walk", "Late Night Call", "Under Stars"], answer: 2 },
+        { q: "What is my favorite thing about you?", options: ["Your Smile", "Your Kindness", "Everything!", "Your Humor"], answer: 2 },
+        { q: "How often do I think about you daily?", options: ["10 times", "100 times", "Every second!", "When texting"], answer: 2 }
+      ];
+      let quizIndex = 0;
+      let quizScore = 0;
+
+      function loadQuiz() {
+        const q = quizData[quizIndex];
+        document.getElementById('quizQuestion').textContent = q.q;
+        const optionsBox = document.getElementById('quizOptions');
+        optionsBox.innerHTML = '';
+
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = opt;
+          btn.onclick = () => {
+            if (idx === q.answer) quizScore++;
+            quizIndex++;
+            if (quizIndex < quizData.length) {
+              loadQuiz();
+            } else {
+              document.getElementById('quizContent').classList.add('hidden');
+              const res = document.getElementById('quizResult');
+              res.classList.remove('hidden');
+              document.getElementById('quizScoreText').textContent = `You scored ${quizScore}/${quizData.length}! You know our story by heart! ❤️`;
+            }
+          };
+          optionsBox.appendChild(btn);
+        });
+      }
+      loadQuiz();
+
+      document.getElementById('restartQuiz').addEventListener('click', () => {
+        quizIndex = 0;
+        quizScore = 0;
+        document.getElementById('quizContent').classList.remove('hidden');
+        document.getElementById('quizResult').classList.add('hidden');
+        loadQuiz();
+      });
+
+      // --- GAME 2: GUESS YOUR PARTNER ---
+      const guessData = [
+        { q: "What's my ideal date night?", options: ["Cozy Movie Night", "Fancy Dinner", "Stargazing", "Road Trip"], answer: 0 },
+        { q: "Am I a morning person or a night owl?", options: ["Early Bird 🌅", "Night Owl 🌙"], answer: 1 }
+      ];
+      let guessIndex = 0;
+
+      function loadGuess() {
+        const g = guessData[guessIndex];
+        document.getElementById('guessQuestion').textContent = g.q;
+        const box = document.getElementById('guessOptions');
+        box.innerHTML = '';
+
+        g.options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = opt;
+          btn.onclick = () => {
+            guessIndex++;
+            if (guessIndex < guessData.length) {
+              loadGuess();
+            } else {
+              document.getElementById('guessContent').classList.add('hidden');
+              document.getElementById('guessResult').classList.remove('hidden');
+              document.getElementById('guessScoreText').textContent = "100% Match! We are totally in sync!";
+            }
+          };
+          box.appendChild(btn);
+        });
+      }
+      loadGuess();
+
+      document.getElementById('restartGuess').addEventListener('click', () => {
+        guessIndex = 0;
+        document.getElementById('guessContent').classList.remove('hidden');
+        document.getElementById('guessResult').classList.add('hidden');
+        loadGuess();
+      });
+
+      // --- GAME 3: MEMORY CARD GAME ---
+      const emojis = ['🧸', '💖', '💍', '🎁', '🧸', '💖', '💍', '🎁'];
+      let flippedTiles = [];
+      let matchedPairs = 0;
+
+      function initMemoryGame() {
+        const grid = document.getElementById('memoryGrid');
+        grid.innerHTML = '';
+        flippedTiles = [];
+        matchedPairs = 0;
+        const shuffled = [...emojis].sort(() => Math.random() - 0.5);
+
+        shuffled.forEach((emoji) => {
+          const tile = document.createElement('div');
+          tile.className = 'memory-tile';
+          tile.dataset.emoji = emoji;
+          tile.textContent = '❓';
+
+          tile.onclick = () => {
+            if (tile.classList.contains('flipped') || flippedTiles.length >= 2) return;
+            
+            tile.classList.add('flipped');
+            tile.textContent = emoji;
+            flippedTiles.push(tile);
+
+            if (flippedTiles.length === 2) {
+              if (flippedTiles[0].dataset.emoji === flippedTiles[1].dataset.emoji) {
+                matchedPairs++;
+                flippedTiles = [];
+                if (matchedPairs === 4) {
+                  setTimeout(() => {
+                    document.getElementById('memoryResult').classList.remove('hidden');
+                  }, 400);
+                }
+              } else {
+                setTimeout(() => {
+                  flippedTiles.forEach(t => {
+                    t.classList.remove('flipped');
+                    t.textContent = '❓';
+                  });
+                  flippedTiles = [];
+                }, 800);
+              }
+            }
+          };
+          grid.appendChild(tile);
+        });
+      }
+      initMemoryGame();
+
+      document.getElementById('restartMemory').addEventListener('click', () => {
+        document.getElementById('memoryResult').classList.add('hidden');
+        initMemoryGame();
+      });
+
+      // --- GAME 4: FIND THE HIDDEN HEART ---
+      function initFindGame() {
+        const grid = document.getElementById('findGrid');
+        grid.innerHTML = '';
+        const heartIndex = Math.floor(Math.random() * 15);
+        let attempts = 0;
+
+        for (let i = 0; i < 15; i++) {
+          const tile = document.createElement('div');
+          tile.className = 'find-tile';
+          tile.textContent = '🧸';
+
+          tile.onclick = () => {
+            attempts++;
+            if (i === heartIndex) {
+              tile.textContent = '💖';
+              document.getElementById('findResult').classList.remove('hidden');
+              document.getElementById('findStats').textContent = `You found the heart in ${attempts} attempt(s)!`;
+            } else {
+              tile.textContent = '❌';
+              tile.style.opacity = '0.5';
+            }
+          };
+          grid.appendChild(tile);
+        }
+      }
+      initFindGame();
+
+      document.getElementById('restartFind').addEventListener('click', () => {
+        document.getElementById('findResult').classList.add('hidden');
+        initFindGame();
+      });
+
+      // --- GAME 5: COMPATIBILITY QUIZ ---
+      document.getElementById('calcCompat').addEventListener('click', () => {
+        const name1 = document.getElementById('partner1').value.trim();
+        const name2 = document.getElementById('partner2').value.trim();
+
+        if (!name2) return alert("Please enter your partner's name!");
+
+        const resBox = document.getElementById('compatResult');
+        resBox.classList.remove('hidden');
+
+        let score = 95 + Math.floor(Math.random() * 6);
+        document.getElementById('compatScore').textContent = `${score}% Match!`;
+        document.getElementById('compatText').textContent = `${name1} & ${name2} are a match made in the stars! ✨`;
+      });
+
+      // ==========================================================================
+      // 8. RUNAWAY "NO" BUTTON & PROPOSAL CELEBRATION
+      // ==========================================================================
+      const noBtn = document.getElementById('noBtn');
+      const yesBtn = document.getElementById('yesBtn');
+      const modal = document.getElementById('celebrationModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+
+      noBtn.addEventListener('mouseover', moveNoButton);
+      noBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        moveNoButton();
+      });
+
+      function moveNoButton() {
+        const btnWidth = noBtn.offsetWidth || 80;
+        const btnHeight = noBtn.offsetHeight || 44;
+        const padding = 16;
+
+        const minX = padding;
+        const maxX = window.innerWidth - btnWidth - padding;
+        const minY = padding;
+        const maxY = window.innerHeight - btnHeight - padding;
+
+        const randomX = Math.max(minX, Math.min(maxX, Math.random() * (maxX - minX) + minX));
+        const randomY = Math.max(minY, Math.min(maxY, Math.random() * (maxY - minY) + minY));
+
+        noBtn.style.position = 'fixed';
+        noBtn.style.left = `${randomX}px`;
+        noBtn.style.top = `${randomY}px`;
+      }
+
+      yesBtn.addEventListener('click', () => {
+        triggerConfetti();
+        modal.classList.remove('hidden');
+      });
+
+      closeModalBtn.addEventListener('click', () => {
+        modal.classList.add('hidden');
+      });
+
+      function triggerConfetti() {
+        const confettiCount = width < 480 ? 80 : 120;
+        const confettiParticles = [];
+
+        for (let i = 0; i < confettiCount; i++) {
+          confettiParticles.push({
+            x: width / 2,
+            y: height / 2,
+            vx: (Math.random() - 0.5) * 14,
+            vy: (Math.random() - 0.5) * 14 - 5,
+            size: Math.random() * 8 + 4,
+            color: `hsl(${Math.random() * 60 + 330}, 100%, 65%)`,
+            alpha: 1,
+          });
+        }
+
+        function renderConfetti() {
+          let activeParticles = 0;
+          confettiParticles.forEach((p) => {
+            if (p.alpha > 0) {
+              activeParticles++;
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vy += 0.15;
+              p.alpha -= 0.015;
+
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(p.x, p.y, p.size, p.size);
+              ctx.restore();
+            }
+          });
+
+          if (activeParticles > 0) {
+            requestAnimationFrame(renderConfetti);
+          }
+        }
+
+        renderConfetti();
+      }
+    });
+  </script>
+</body>
+</html>
